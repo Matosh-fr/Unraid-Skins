@@ -2,8 +2,8 @@
    DISASTER RECOVERY : Unraid skin (Aurora Theme overlay, Black mode)
    Terminal look: black, off-white, red. Font: JetBrains Mono (SIL OFL 1.1), embedded by build.py.
    ========================================================================== */
-@font-face { font-family: "Elliot Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url("__FONT400__") format("woff2"); }
-@font-face { font-family: "Elliot Mono"; font-weight: 700; font-style: normal; font-display: swap; src: url("__FONT700__") format("woff2"); }
+@font-face { font-family: "Eliot Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url("__FONT400__") format("woff2"); }
+@font-face { font-family: "Eliot Mono"; font-weight: 700; font-style: normal; font-display: swap; src: url("__FONT700__") format("woff2"); }
 
 /* ---- palette : noir terminal, blanc cassé, rouge ---- */
 html:root.Theme--black {
@@ -12,7 +12,7 @@ html:root.Theme--black {
     --el-green: #3dff8b;
     --el-amber: #ffb020;
     --el-cyan: #5ee7ff;
-    --el-mono: "Elliot Mono", "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+    --el-mono: "Eliot Mono", "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, monospace;
 
     --tp-bg: #000000;
     --tp-elevated: #0a0a0b;
@@ -25,7 +25,7 @@ html:root.Theme--black {
     --tp-primary-ii: #ff5c74;
     --tp-primary-soft: rgba(255, 30, 60, 0.13);
     --tp-tab-active: #1a0a0d;
-    --tp-primary-text: #ffffff;
+    --tp-primary-text: #000000; /* noir sur #ff1e3c : 5,3:1 (le blanc ne donnait que 3,8:1) ; même inversion que le survol des boutons */
     --tp-header-bg: #030303;
     --tp-header-text: #f2f2f2;
     --tp-header-muted: #8a8a92;
@@ -270,20 +270,20 @@ html.el-glitching div.title { animation: el-glitch .15s steps(2) 5; }
     html.Theme--black *, html.Theme--black *::before, html.Theme--black *::after { animation: none !important; transition: none !important; }
 }
 
-/* ---- en-tête : bannière Elliot générée + nom du serveur à la place du logo Unraid ---- */
+/* ---- en-tête : bannière Eliot générée + nom du serveur à la place du logo Unraid ---- */
 html.Theme--black #header {
     background: #030304 url("__HEADER__") left center / auto 100% repeat-x !important;
     border-bottom: 1px solid rgba(255, 30, 60, .55) !important;
     height: 76px !important; min-height: 76px !important;
 }
 html.Theme--black #header > unraid-header, html.Theme--black #header #UnraidHeader { height: 100% !important; }
-/* fondu au noir : noir plein jusqu'au journal d'Elliot, puis le décor de logs apparaît */
+/* fondu au noir : noir plein jusqu'au journal d'Eliot, puis le décor de logs apparaît */
 #el-fade {
     position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background: linear-gradient(90deg, #030304 0, #030304 var(--el-fade-x, 640px), rgba(3, 3, 4, .55) calc(var(--el-fade-x, 640px) + 260px), transparent calc(var(--el-fade-x, 640px) + 520px));
 }
 html.Theme--black #header > unraid-header { position: relative; z-index: 2; display: block; }
-/* le journal d'Elliot : fait partie du décor, mis à jour à chaque passage du matin */
+/* le journal d'Eliot : fait partie du décor, mis à jour à chaque passage du matin */
 .el-blk {
     position: absolute; top: 50%; transform: translateY(-50%); left: var(--el-syslog-left, 660px); z-index: 3;
     font-family: var(--el-mono); font-size: 10px; line-height: 1.25; white-space: nowrap; color: #5d5d66;
@@ -317,6 +317,25 @@ html.Theme--black #header a.uh-logo { align-items: center; text-decoration: none
 }
 .el-host-prompt { font-family: var(--el-mono); font-weight: 700; font-size: 20px; color: #ff1e3c; text-shadow: 0 0 12px rgba(255, 30, 60, .6); }
 .el-host-prompt i { display: inline-block; width: 10px; height: 19px; margin-left: 4px; vertical-align: -2px; background: #ff1e3c; animation: el-blink 1.05s steps(1) infinite; }
+/* ---- prompt caché d'eliot_ : invisible, seuls les caractères tapés apparaissent ---- */
+.el-host-prompt { position: relative; }
+#el-ask {
+    all: unset; position: absolute; left: 0; top: -6px; height: 32px; width: min(44vw, 560px); z-index: 6; cursor: text;
+    color: transparent !important; caret-color: transparent !important; background: transparent !important;
+    font-family: var(--el-mono) !important; font-size: 18px !important;
+    border: 0 !important; outline: 0 !important; box-shadow: none !important; -webkit-appearance: none !important; appearance: none !important;
+}
+#el-ask:focus, #el-ask:focus-visible, #el-ask:hover { border: 0 !important; outline: 0 !important; box-shadow: none !important; background: transparent !important; }
+/* pendant la frappe : tout ce qui entoure le prompt s'efface, il ne reste que les caractères */
+#el-syslog, #el-stats, .uh-version, #header .uh-logo-block > *:not(a) { transition: opacity .25s ease, filter .25s ease; }
+html.el-ask-on #el-syslog, html.el-ask-on #el-stats, html.el-ask-on .uh-version, html.el-ask-on #header .uh-logo-block > *:not(a) { opacity: 0 !important; filter: blur(2px); pointer-events: none; }
+.el-ask-line { position: absolute; left: 30px; top: 1px; white-space: pre; pointer-events: none; display: none;
+    font-family: var(--el-mono); font-size: 18px; font-weight: 700; color: #ff1e3c; text-shadow: 0 0 10px rgba(255, 30, 60, .55);
+    max-width: min(42vw, 530px); overflow: hidden; }
+.el-ask-caret { display: inline-block; width: 10px; height: 18px; margin-left: 2px; vertical-align: -2px; background: #ff1e3c; animation: el-blink 1.05s steps(1) infinite; }
+.el-asking .el-ask-line { display: inline-block; }
+.el-asking .el-host-prompt > i { visibility: hidden; }
+.el-asking .el-host { text-shadow: -2px 0 rgba(255, 30, 60, 1), 2px 0 rgba(94, 231, 255, .7), 0 0 18px rgba(255, 30, 60, .5); }
 
 
 /* ---- recherche intégrée au prompt ---- */
@@ -396,3 +415,17 @@ html.el-flicker body > *:not(#footer):not(script):not(style) { animation: el-fli
 @keyframes el-slice-b { 0%, 70%, 100% { transform: none; } 71% { transform: translateX(6px); } 73% { transform: translateX(-3px); } 75% { transform: none; } }
 
 #el-stats .l-first { margin-top: 0; }
+
+
+/* ---- lisibilité (WCAG 1.4.3) : textes gris des plugins tiers relevés à ~7:1 sur le fond noir ---- */
+html.Theme--black :is(.lu-d-ts, .sv-badge-label, .dv-badge-label, .dv-section-lbl, .scriptlogs-updated-at, #scriptlogs-timestamp,
+    .lv-toast-size, #logsviewer-selected-toast, #sv-empty-state span, .sv-last-activity, [class^="dv-colhd-"]) { color: #a0a0a8 !important; opacity: 1 !important; }
+html.Theme--black #logsviewer-badge-info .logsviewer-badge-label { color: #7fb6ff !important; opacity: 1 !important; }
+html.Theme--black #logsviewer-badge-errors .logsviewer-badge-label { color: #ff9a6a !important; opacity: 1 !important; }
+html.Theme--black #logsviewer-badge-critical .logsviewer-badge-label { color: #ff8a8c !important; opacity: 1 !important; }
+html.Theme--black :is(a.cpu_close, a.cpu_open) { color: #8fb0ff !important; }
+
+/* ---- navigation : les onglets gardent leur largeur (la barre défile) au lieu de se tasser et de se chevaucher ---- */
+/* Aurora force min-width:0 : sans ceci, à ~1000 px le libellé déborde de l'onglet et recouvre le suivant */
+html.Theme--black #menu .nav-item { flex: 0 0 auto; }
+html.Theme--black #menu .nav-item a { min-width: max-content; padding: 0 8px !important; }

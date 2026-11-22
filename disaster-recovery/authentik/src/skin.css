@@ -4,12 +4,12 @@
    CSS pur (Authentik n'accepte pas de JS) : balayage, vignette, scintillement.
    Ajouté APRÈS base.css (ordre du portail, mobile) : les règles ci-dessous l'emportent.
    ========================================================================== */
-@font-face { font-family: "Elliot Mono"; font-weight: 400; font-display: swap; src: url("__FONT400__") format("woff2"); }
-@font-face { font-family: "Elliot Mono"; font-weight: 700; font-display: swap; src: url("__FONT700__") format("woff2"); }
+@font-face { font-family: "Eliot Mono"; font-weight: 400; font-display: swap; src: url("__FONT400__") format("woff2"); }
+@font-face { font-family: "Eliot Mono"; font-weight: 700; font-display: swap; src: url("__FONT700__") format("woff2"); }
 
 :root, :host, html[data-theme], body {
   --el-red: #ff1e3c; --el-red-dim: #8a0a1f; --el-green: #3dff8b; --el-cyan: #5ee7ff; --el-amber: #ffb020;
-  --el-mono: "Elliot Mono", "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, monospace;
+  --el-mono: "Eliot Mono", "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, monospace;
   --pf-global--FontFamily--sans-serif: var(--el-mono) !important;
   --pf-global--FontFamily--heading--sans-serif: var(--el-mono) !important;
   --pf-global--FontFamily--monospace: var(--el-mono) !important;
@@ -103,7 +103,7 @@ body::before {
 .pf-c-button { font-family: var(--el-mono) !important; border-radius: 2px !important; text-transform: lowercase; letter-spacing: .5px; transition: color .15s, background .15s, box-shadow .15s; }
 .pf-c-button.pf-m-primary { background: transparent !important; color: var(--el-red) !important; border: 1px solid var(--el-red) !important; }
 .pf-c-button.pf-m-primary::before { content: "> "; }
-.pf-c-button.pf-m-primary:hover, .pf-c-button.pf-m-primary:focus { background: var(--el-red) !important; color: #fff !important; box-shadow: 0 0 18px rgba(255,30,60,.55) !important; }
+.pf-c-button.pf-m-primary:hover, .pf-c-button.pf-m-primary:focus { background: var(--el-red) !important; color: #000 !important; box-shadow: 0 0 18px rgba(255,30,60,.55) !important; }
 .pf-c-button.pf-m-secondary, .pf-c-button.pf-m-tertiary, .pf-c-button.pf-m-control { background: transparent !important; color: #b4b4bb !important; border: 1px solid #2a2a30 !important; }
 .pf-c-button.pf-m-secondary:hover, .pf-c-button.pf-m-tertiary:hover { color: #fff !important; border-color: var(--el-red) !important; }
 .pf-c-button::after { border: 0 !important; }
