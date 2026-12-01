@@ -39,7 +39,7 @@ def fill(text):
 
 status = open(src("status.json")).read() if os.path.exists(src("status.json")) else "null"
 out = {"custom.css": fill(open(src("skin.css")).read()),
-       "custom.js": "window.__skinStatus = " + status + ";\n" + open(src("skin.js")).read()}
+       "custom.js": "window.__skinStatus = " + status + ";\n" + (open(src("noscroll.js")).read() + "\n;\n" if os.path.exists(src("noscroll.js")) else "") + open(src("skin.js")).read()}
 if os.path.exists(src("skin-login.css")):
     out["custom-login.css"] = fill(open(src("skin-login.css")).read())
 

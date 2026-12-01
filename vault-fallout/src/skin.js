@@ -229,6 +229,6 @@
       setTimeout(hold, 20000 + Math.random() * 25000);
     }, 12000 + Math.random() * 10000);
     window.__vaultBug = { jump: jump, chars: chars, flash: flash, flicker: flicker, roll: roll, loading: loading, vhold: vhold, fire: fire, leafs: leafs };
-    try { console.log('%cwar. war never changes.', 'color:#14ff4a;font:700 16px monospace;text-shadow:0 0 8px #14ff4a'); } catch (e) {}
+    try { console.log('%cwar. war never changes.', 'color:#62c97f;font:700 16px monospace;text-shadow:0 0 8px #62c97f'); } catch (e) {}
   });
 })();

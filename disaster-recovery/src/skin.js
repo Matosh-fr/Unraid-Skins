@@ -69,11 +69,50 @@
       if (!a || a.querySelector('.el-host-wrap')) return;
       var w = document.createElement('span');
       w.className = 'el-host-wrap';
-      w.innerHTML = '<span class="el-host"></span><span class="el-host-prompt">&gt;:<i></i></span>';
-      var h = w.firstChild; h.textContent = host; h.setAttribute('data-text', host);
+      w.innerHTML = '<span class="el-host"></span><span class="el-host-prompt">&gt;_<i></i>'
+        + '<span class="el-ask-line"><span class="el-ask-txt"></span><i class="el-ask-caret"></i></span>'
+        + '<input id="el-ask" type="text" spellcheck="false" autocomplete="off" aria-label="Parler à eliot_"></span>';
+      var h = w.firstChild; h.textContent = 'eliot_'; h.setAttribute('data-text', 'eliot_');
       a.insertBefore(w, a.firstChild);
       a.setAttribute('title', 'hello, friend.');
-      // bloc unique : lignes clés d'Elliot + journal (coût, tarif, capteurs), posé à la limite du fondu au noir
+      // prompt caché : on tape dans le vide, seuls les caractères apparaissent ; Entrée ouvre eliot_ en popup terminal
+      var ask = w.querySelector('#el-ask'), txt = w.querySelector('.el-ask-txt');
+      var stop = function (e) { e.stopPropagation(); if (e.type === 'click') e.preventDefault(); };
+      ['mousedown', 'click', 'mouseup'].forEach(function (t) { ask.addEventListener(t, stop); });
+      ask.addEventListener('focus', function () { w.classList.add('el-asking'); html.classList.add('el-ask-on'); });
+      ask.addEventListener('blur', function () { if (!ask.value) { w.classList.remove('el-asking'); html.classList.remove('el-ask-on'); } });
+      ask.addEventListener('input', function () { txt.textContent = ask.value; });
+      ask.addEventListener('keydown', function (e) {
+        e.stopPropagation();
+        if (e.key === 'Escape') { ask.value = ''; txt.textContent = ''; ask.blur(); w.classList.remove('el-asking'); html.classList.remove('el-ask-on'); }
+        else if (e.key === 'Enter') {
+          e.preventDefault();
+          var q = ask.value.trim();
+          var url = '/webterminal/eliot/';
+          var H = Math.min(screen.availHeight, 780), W = Math.min(screen.availWidth, 1100);
+          var win = (typeof window.makeWindow === 'function') ? window.makeWindow('eliot_', H, W)
+            : window.open('', 'eliot_', 'width=' + W + ',height=' + H + ',left=' + ((screen.availWidth - W) / 2) + ',top=' + ((screen.availHeight - H) / 2));
+          if (win) setTimeout(function () {
+            win.location = url; win.focus();
+            if (!q) return;
+            // nginx ne transmet pas la query string aux terminaux : la question est tapée dans le terminal une fois eliot_ démarré
+            var tries = 0, t = setInterval(function () {
+              tries++;
+              var term = null;
+              try { term = win.term; } catch (e) {}
+              if (term || tries > 60) {
+                clearInterval(t);
+                if (!term) return;
+                setTimeout(function () {
+                  try { if (typeof term.input === 'function') term.input(q + '\r', true); else term._core.coreService.triggerDataEvent(q + '\r', true); } catch (e) {}
+                }, 3200);
+              }
+            }, 250);
+          }, 120);
+          ask.value = ''; txt.textContent = ''; ask.blur(); w.classList.remove('el-asking'); html.classList.remove('el-ask-on');
+        }
+      });
+      // bloc unique : lignes clés d'Eliot + journal (coût, tarif, capteurs), posé à la limite du fondu au noir
       var st = window.__skinStatus;
       if (st && !document.getElementById('el-syslog')) {
         var hdrEl = document.getElementById('header');
@@ -86,7 +125,7 @@
         sl.className = 'el-blk';
         var sx = document.createElement('div');
         sx.id = 'el-stats'; sx.className = 'el-blk';
-        sl.title = 'Elliot · run ' + st.when + (st.headline ? ' — ' + st.headline : '');
+        sl.title = 'Eliot · run ' + st.when + (st.headline ? ' — ' + st.headline : '');
         sx.title = sl.title;
         var v = document.createElement('div');
         v.className = 'el-gl-v el-gl-v-' + String(st.verdict_en || '').toLowerCase();
@@ -101,7 +140,7 @@
         (st.syslog || []).forEach(function (l, i) {
           var d = document.createElement('div');
           d.className = 'l-' + l.tag + (l.warn ? ' l-warn' : '') + (i === 0 ? ' l-first' : '');
-          var parts = [['ts', st.stamp + ' '], ['hn', host + ' '], ['pr', (st.proc || 'elliot') + '[' + st.pid + ']: '], ['tg', ('[' + l.tag + ']          ').slice(0, 11)], ['ms', l.msg + (l.warn ? ' [!]' : '')]];
+          var parts = [['ts', st.stamp + ' '], ['hn', host + ' '], ['pr', (st.proc || 'eliot') + '[' + st.pid + ']: '], ['tg', ('[' + l.tag + ']          ').slice(0, 11)], ['ms', l.msg + (l.warn ? ' [!]' : '')]];
           parts.forEach(function (x) { var sp = document.createElement('span'); sp.className = x[0]; sp.textContent = x[1]; d.appendChild(sp); });
           sx.appendChild(d);
         });
